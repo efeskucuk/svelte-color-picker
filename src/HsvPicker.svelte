@@ -8,6 +8,14 @@
   export let colorInfoBox = true;
   export let hexCodeInfo = true;
   export let rgbInfo = true;
+  // sizing props (pixels)
+  export let width = 240; // overall picker width
+  export let height = 265; // overall picker height
+  // optional explicit colorsquare height; if null it will be computed proportionally to width
+  export let colorsquareHeight = null;
+
+  // derived colorsquare height (default ratio in original was 160 / 240 = 2/3)
+  $: csHeight = colorsquareHeight || Math.round(width * (160 / 240));
 
   onMount(() => {
     document.addEventListener("mouseup", mouseUp);
@@ -111,8 +119,8 @@
       let xPercentage, yPercentage, picker;
       switch (tracked.id) {
         case "colorsquare-event":
-          xPercentage = ((mouseX - trackedPos.x) / 240) * 100;
-          yPercentage = ((mouseY - trackedPos.y) / 160) * 100;
+          xPercentage = ((mouseX - trackedPos.x) / trackedPos.width) * 100;
+          yPercentage = ((mouseY - trackedPos.y) / trackedPos.height) * 100;
           xPercentage > 100 ? (xPercentage = 100) : xPercentage < 0 ? (xPercentage = 0) : null;
           yPercentage > 100 ? (yPercentage = 100) : yPercentage < 0 ? (yPercentage = 0) : null;
           picker = document.querySelector("#colorsquare-picker");
@@ -125,7 +133,7 @@
           colorChange();
           break;
         case "hue-event":
-          xPercentage = ((mouseX - 10 - trackedPos.x) / 220) * 100;
+          xPercentage = ((mouseX - trackedPos.x) / trackedPos.width) * 100;
           xPercentage > 100 ? (xPercentage = 100) : xPercentage < 0 ? (xPercentage = 0) : null;
           xPercentage = xPercentage.toFixed(2);
           picker = document.querySelector("#hue-picker");
@@ -134,7 +142,7 @@
           hueChange();
           break;
         case "alpha-event":
-          xPercentage = ((mouseX - 10 - trackedPos.x) / 220) * 100;
+          xPercentage = ((mouseX - trackedPos.x) / trackedPos.width) * 100;
           xPercentage > 100 ? (xPercentage = 100) : xPercentage < 0 ? (xPercentage = 0) : null;
           xPercentage = xPercentage.toFixed(2);
           picker = document.querySelector("#alpha-picker");
@@ -154,8 +162,8 @@
       let xPercentage, yPercentage, picker;
       switch (tracked.id) {
         case "colorsquare-event":
-          xPercentage = ((mouseX - trackedPos.x) / 240) * 100;
-          yPercentage = ((mouseY - trackedPos.y) / 160) * 100;
+          xPercentage = ((mouseX - trackedPos.x) / trackedPos.width) * 100;
+          yPercentage = ((mouseY - trackedPos.y) / trackedPos.height) * 100;
           xPercentage > 100 ? (xPercentage = 100) : xPercentage < 0 ? (xPercentage = 0) : null;
           yPercentage > 100 ? (yPercentage = 100) : yPercentage < 0 ? (yPercentage = 0) : null;
           picker = document.querySelector("#colorsquare-picker");
@@ -168,7 +176,7 @@
           colorChange();
           break;
         case "hue-event":
-          xPercentage = ((mouseX - 10 - trackedPos.x) / 220) * 100;
+          xPercentage = ((mouseX - trackedPos.x) / trackedPos.width) * 100;
           xPercentage > 100 ? (xPercentage = 100) : xPercentage < 0 ? (xPercentage = 0) : null;
           xPercentage = xPercentage.toFixed(2);
           picker = document.querySelector("#hue-picker");
@@ -177,7 +185,7 @@
           hueChange();
           break;
         case "alpha-event":
-          xPercentage = ((mouseX - 10 - trackedPos.x) / 220) * 100;
+          xPercentage = ((mouseX - trackedPos.x) / trackedPos.width) * 100;
           xPercentage > 100 ? (xPercentage = 100) : xPercentage < 0 ? (xPercentage = 0) : null;
           xPercentage = xPercentage.toFixed(2);
           picker = document.querySelector("#alpha-picker");
@@ -191,8 +199,11 @@
 
   function csDown(event) {
     tracked = event.currentTarget;
-    let xPercentage = ((event.offsetX + 1) / 240) * 100;
-    let yPercentage = ((event.offsetY + 1) / 160) * 100;
+    let trackedPos = tracked.getBoundingClientRect();
+    let offsetX = event.offsetX !== undefined ? event.offsetX : event.clientX - trackedPos.x;
+    let offsetY = event.offsetY !== undefined ? event.offsetY : event.clientY - trackedPos.y;
+    let xPercentage = ((offsetX + 1) / trackedPos.width) * 100;
+    let yPercentage = ((offsetY + 1) / trackedPos.height) * 100;
     yPercentage = yPercentage.toFixed(2);
     xPercentage = xPercentage.toFixed(2);
     let picker = document.querySelector("#colorsquare-picker");
@@ -208,8 +219,8 @@
     let rect = event.target.getBoundingClientRect();
     let offsetX = event.targetTouches[0].clientX - rect.left;
     let offsetY = event.targetTouches[0].clientY - rect.top;
-    let xPercentage = ((offsetX + 1) / 240) * 100;
-    let yPercentage = ((offsetY + 1) / 160) * 100;
+    let xPercentage = ((offsetX + 1) / rect.width) * 100;
+    let yPercentage = ((offsetY + 1) / rect.height) * 100;
     yPercentage = yPercentage.toFixed(2);
     xPercentage = xPercentage.toFixed(2);
     let picker = document.querySelector("#colorsquare-picker");
@@ -226,7 +237,9 @@
 
   function hueDown(event) {
     tracked = event.currentTarget;
-    let xPercentage = ((event.offsetX - 9) / 220) * 100;
+    let trackedPos = tracked.getBoundingClientRect();
+    let offsetX = event.offsetX !== undefined ? event.offsetX : event.clientX - trackedPos.x;
+    let xPercentage = (offsetX / trackedPos.width) * 100;
     xPercentage = xPercentage.toFixed(2);
     let picker = document.querySelector("#hue-picker");
     picker.style.left = xPercentage + "%";
@@ -238,7 +251,7 @@
     tracked = event.currentTarget;
     let rect = event.target.getBoundingClientRect();
     let offsetX = event.targetTouches[0].clientX - rect.left;
-    let xPercentage = ((offsetX - 9) / 220) * 100;
+    let xPercentage = (offsetX / rect.width) * 100;
     xPercentage = xPercentage.toFixed(2);
     let picker = document.querySelector("#hue-picker");
     picker.style.left = xPercentage + "%";
@@ -266,7 +279,9 @@
 
   function alphaDown(event) {
     tracked = event.currentTarget;
-    let xPercentage = ((event.offsetX - 9) / 220) * 100;
+    let trackedPos = tracked.getBoundingClientRect();
+    let offsetX = event.offsetX !== undefined ? event.offsetX : event.clientX - trackedPos.x;
+    let xPercentage = (offsetX / trackedPos.width) * 100;
     xPercentage = xPercentage.toFixed(2);
     let picker = document.querySelector("#alpha-picker");
     picker.style.left = xPercentage + "%";
@@ -278,7 +293,7 @@
     tracked = event.currentTarget;
     let rect = event.target.getBoundingClientRect();
     let offsetX = event.targetTouches[0].clientX - rect.left;
-    let xPercentage = ((offsetX - 9) / 220) * 100;
+    let xPercentage = (offsetX / rect.width) * 100;
     xPercentage = xPercentage.toFixed(2);
     let picker = document.querySelector("#alpha-picker");
     picker.style.left = xPercentage + "%";
@@ -387,10 +402,10 @@
   }
 </script>
 
-<div class="main-container" style="background: {background}; opacity: {opacity};">
+<div class="main-container" style="background: {background}; opacity: {opacity}; width: {width}px; height: {height}px; --scale: {width/240};">
   <div class="colorsquare size">
-    <div class="saturation-gradient">
-      <div class="value-gradient">
+    <div class="saturation-gradient" style="width:100%; height: {csHeight}px;">
+      <div class="value-gradient" style="width:100%; height: {csHeight}px;">
         <div id="colorsquare-picker"></div>
         <div id="colorsquare-event" on:mousedown={csDown} on:touchstart={csDownTouch}></div>
       </div>
@@ -446,8 +461,6 @@
 
 <style>
   .main-container {
-    width: 240px;
-    height: 265px;
     background: #f2f2f2;
     opacity: 1;
     border-radius: 1px;
@@ -464,15 +477,13 @@
 
   .saturation-gradient {
     background: linear-gradient(to right, rgb(255, 255, 255), rgba(255, 255, 255, 0));
-    width: 240px;
-    height: 160px;
+    width: 100%;
   }
 
   .value-gradient {
     background: linear-gradient(to top, rgb(0, 0, 0), rgba(0, 0, 0, 0));
     overflow: hidden;
-    width: 240px;
-    height: 160px;
+    width: 100%;
   }
 
   .hue-selector {
@@ -493,22 +504,22 @@
 
   #hue-picker {
     background: #fff;
-    width: 12px;
-    height: 12px;
+    width: calc(var(--scale) * 8px);
+    height: calc(var(--scale) * 8px);
     border-radius: 50%;
     left: 0%;
     position: relative;
     cursor: default;
-    transform: translate(-5px, -1px);
+    transform: translate(calc(var(--scale) * -6px), calc(var(--scale) * -2px));
     -webkit-box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.67);
     -moz-box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.67);
     box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.67);
   }
 
   #hue-event {
-    width: 236px;
+    width: 100%;
     height: 14px;
-    transform: translate(-8px, -14px);
+    transform: translate(0, -14px);
     cursor: default;
     touch-action: none;
   }
@@ -531,22 +542,22 @@
 
   #alpha-picker {
     background: #fff;
-    width: 12px;
-    height: 12px;
+    width: calc(var(--scale) * 8px);
+    height: calc(var(--scale) * 8px);
     border-radius: 50%;
     left: 100%;
     position: relative;
     cursor: default;
-    transform: translate(-5px, -11px);
+    transform: translate(calc(var(--scale) * -6px), calc(var(--scale) * -6px));
     -webkit-box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.67);
     -moz-box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.67);
     box-shadow: 0px 0px 5px 0px rgba(0, 0, 0, 0.67);
   }
 
   #alpha-event {
-    width: 236px;
+    width: 100%;
     height: 14px;
-    transform: translate(-8px, -24px);
+    transform: translate(0, -24px);
     cursor: default;
     touch-action: none;
   }
@@ -565,12 +576,12 @@
   #colorsquare-picker {
     margin: 0;
     padding: 0;
-    width: 12px;
-    height: 12px;
+    width: calc(var(--scale) * 8px);
+    height: calc(var(--scale) * 8px);
     border-radius: 50%;
-    border: 2px solid #fffb;
+    border: calc(var(--scale) * 2px) solid #fffb;
     position: relative;
-    transform: translate(-9px, -9px);
+    transform: translate(calc(var(--scale) * -9px), calc(var(--scale) * -9px));
     left: 100%;
   }
 
@@ -578,7 +589,7 @@
     width: 100%;
     height: 100%;
     position: relative;
-    transform: translate(0, -16px);
+    transform: translate(0, calc(var(--scale) * -16px));
     touch-action: none;
   }
 

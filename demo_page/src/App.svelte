@@ -46,7 +46,7 @@
     >
   </div>
   <div class="container">
-    <HsvPicker on:colorChange={colorCallback} on:colorChange={captureAlpha} startColor={"#82EAEA"} />
+    <HsvPicker on:colorChange={colorCallback} on:colorChange={captureAlpha} startColor={"#82EAEA"} width={600} height={600} />
   </div>
 </div>
 
