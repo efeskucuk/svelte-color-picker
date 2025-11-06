@@ -40,7 +40,6 @@ Svelte Color Picker currently has one type of colorpicker.
 | rgbInfo | boolean | Show or hide the RGB values inside the info box. Default: true. |
 | width | number (px) | Overall picker width in pixels. Default: 240. |
 | height | number (px) | Overall picker height in pixels. Default: 265. |
-| colorsquareHeight | number \| null (px) | Optional explicit colorsquare height in pixels. If null, it's computed proportionally from `width`. Default: null. |
 
 License
 ----
