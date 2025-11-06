@@ -8,14 +8,11 @@
   export let colorInfoBox = true;
   export let hexCodeInfo = true;
   export let rgbInfo = true;
-  // sizing props (pixels)
-  export let width = 240; // overall picker width
-  export let height = 265; // overall picker height
-  // optional explicit colorsquare height; if null it will be computed proportionally to width
-  export let colorsquareHeight = null;
+  export let width = 240;
+  export let height = 265;
 
-  // derived colorsquare height (default ratio in original was 160 / 240 = 2/3)
-  $: csHeight = colorsquareHeight || Math.round(width * (160 / 240));
+  // derived colorsquare height
+  let csHeight = Math.round(width * (160 / 240));
 
   onMount(() => {
     document.addEventListener("mouseup", mouseUp);
@@ -402,7 +399,10 @@
   }
 </script>
 
-<div class="main-container" style="background: {background}; opacity: {opacity}; width: {width}px; height: {height}px; --scale: {width/240};">
+<div
+  class="main-container"
+  style="background: {background}; opacity: {opacity}; width: {width}px; height: {height}px; --scale: {width / 240};"
+>
   <div class="colorsquare size">
     <div class="saturation-gradient" style="width:100%; height: {csHeight}px;">
       <div class="value-gradient" style="width:100%; height: {csHeight}px;">
